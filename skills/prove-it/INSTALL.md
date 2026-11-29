@@ -3,12 +3,21 @@
 ## Claude Code (CLI)
 
 ```bash
-cp -r skills/prove-it ~/.claude/skills/
+mkdir -p ~/.claude/skills && cp -r skills/prove-it ~/.claude/skills/
 ```
 
-Claude Code picks up skills from `~/.claude/skills/` automatically. The skill activates on a trigger phrase (see `SKILL.md`).
+Claude Code picks up skills from `~/.claude/skills/` automatically. The skill activates on a trigger phrase (see `SKILL.md`). The `mkdir -p` makes the skills folder on a fresh install, so the copy lands in `~/.claude/skills/prove-it`.
 
-Other agents (Cursor, Codex and similar): copy the same `prove-it` folder into that agent's skills directory instead. The skill is a single Markdown file, so it also works pasted as project knowledge.
+## Other agents
+
+The author uses this skill in Claude Code and Cursor. The folder is a plain `SKILL.md` skill, so any app that loads `SKILL.md` folders can take it from the folder it reads:
+
+| Agent | Folder | Status |
+|---|---|---|
+| Cursor | `~/.cursor/skills/` or `~/.agents/skills/` | used by the author of the upstream skill |
+| Codex | `~/.codex/skills/` or `~/.agents/skills/` | folder from its docs, not tested |
+
+Copy the same `prove-it` folder there, the same way as above with that folder in place of `~/.claude/skills`.
 
 ## claude.ai (Project Knowledge)
 

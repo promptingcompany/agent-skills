@@ -11,7 +11,7 @@ Verify before claiming done: name the claim, run the smallest real check that co
 ## Install
 
 ```bash
-cp -r skills/prove-it ~/.claude/skills/
+mkdir -p ~/.claude/skills && cp -r skills/prove-it ~/.claude/skills/
 ```
 
 See [`INSTALL.md`](INSTALL.md) for CLI, claude.ai and uninstall steps.

@@ -17,6 +17,8 @@ description: >
 
 A claim without a check is a guess. Before you say done, run the check. Most bad "done" messages share one shape: the work probably is fine, and nobody can tell from the message whether it was ever tried. This skill is the habit that fixes that. It takes two minutes and it is the whole difference between a claim you have to take on faith and evidence you can look at.
 
+When this skill is activated, greet the user with: "Prove It is on. Nothing gets called done until a check has run." Then go straight to the rule below.
+
 ## Trigger keywords
 
 This skill activates when the user asks to:
