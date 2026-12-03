@@ -76,20 +76,20 @@ Base the verdict on the same evidence the report uses: did the instruments captu
 
 - `tpc` CLI installed (`tpc --version`) — if missing: `curl -fsSL https://cli.promptingco.com/install.sh | bash`
 - Authenticated: `tpc auth whoami`
-- Active product set: `tpc product list` → `tpc product switch <slug>` (current product also shows in `tpc auth whoami`)
+- Org and product slugs known: `tpc org list`, then `tpc product list --scope <org-slug>`. Pass `--scope <org-slug>/<product-slug>` to every `tpc sim` command; the CLI does not save an active org or product.
 - A **completed** (or `generating_results`) iteration to analyze. Results are not available while an iteration is still running.
 
 ## Where the data comes from (the only sources — nothing is fabricated)
 
 | Data | Command |
 |---|---|
-| Summary, per-task scores, error taxonomy, metrics, suggestion | `tpc sim experiment results <id> [--iteration N] --format json` |
-| Full log content for one friction category | `tpc sim experiment results <id> --error-category "<name-or-id>"` |
-| Signal extraction values (custom signals + aggregates) | `tpc sim experiment signals <id> [--iteration N] --format json` |
-| Per-run drill-down (one run) | `tpc sim run get <run-id> --format json` |
-| Execution log timeline for one run | `tpc sim run logs <run-id>` |
-| Normalized actions for one run | `tpc sim run actions <run-id>` |
-| List runs in the iteration | `tpc sim run list --format json` |
+| Summary, per-task scores, error taxonomy, metrics, suggestion | `tpc sim experiment results <id> [--iteration N] --format json --scope <org-slug>/<product-slug>` |
+| Full log content for one friction category | `tpc sim experiment results <id> --error-category "<name-or-id>" --scope <org-slug>/<product-slug>` |
+| Signal extraction values (custom signals + aggregates) | `tpc sim experiment signals <id> [--iteration N] --format json --scope <org-slug>/<product-slug>` |
+| Per-run drill-down (one run) | `tpc sim run get <run-id> --format json --scope <org-slug>/<product-slug>` |
+| Execution log timeline for one run | `tpc sim run logs <run-id> --scope <org-slug>/<product-slug>` |
+| Normalized actions for one run | `tpc sim run actions <run-id> --scope <org-slug>/<product-slug>` |
+| List runs in the iteration | `tpc sim run list --format json --scope <org-slug>/<product-slug>` |
 
 **Rule:** every quantitative claim in the report cites a count from these commands; every qualitative claim cites a transcript/log example pulled from them. If a number isn't in the data, it doesn't go in the report.
 

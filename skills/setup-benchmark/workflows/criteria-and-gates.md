@@ -60,7 +60,7 @@ it are building the rate card. Raw per-attempt cost stays as a secondary column.
 
 ## Attribution signals (extract from run logs — access verified in production)
 
-The structured run log (`tpc sim run logs <run-id>`) contains every tool call with full
+The structured run log (`tpc sim run logs <run-id> --scope <org-slug>/<product-slug>`) contains every tool call with full
 command, output, and millisecond timestamps. Extract per run, per arm:
 
 - **Vendor API call count** and **vendor error rate** (HTTP codes/error bodies are in the tool outputs)

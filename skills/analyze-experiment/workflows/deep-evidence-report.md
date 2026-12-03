@@ -36,12 +36,12 @@ equal narrative weight unless the user asks for a balanced market report.
 Pull the same data as the base workflow:
 
 ```bash
-tpc sim experiment results <experiment-id> --iteration <N> --format json
-tpc sim experiment signals <experiment-id> --iteration <N> --format json
-tpc sim run list --format json
-tpc sim run get <run-id> --format json
-tpc sim run logs <run-id>
-tpc sim experiment results <experiment-id> --error-category "<category>"
+tpc sim experiment results <experiment-id> --iteration <N> --format json --scope <org-slug>/<product-slug>
+tpc sim experiment signals <experiment-id> --iteration <N> --format json --scope <org-slug>/<product-slug>
+tpc sim run list --format json --scope <org-slug>/<product-slug>
+tpc sim run get <run-id> --format json --scope <org-slug>/<product-slug>
+tpc sim run logs <run-id> --scope <org-slug>/<product-slug>
+tpc sim experiment results <experiment-id> --error-category "<category>" --scope <org-slug>/<product-slug>
 ```
 
 Before writing recommendations, create a working evidence spine:
