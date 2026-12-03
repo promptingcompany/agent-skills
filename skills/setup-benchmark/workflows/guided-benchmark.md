@@ -12,10 +12,11 @@ Follow the steps in order. Confirm before creating resources or spending money. 
 ## Step 0 — Resolve and echo the context
 
 ```bash
-tpc auth whoami --format json
+tpc org list
+tpc product list --scope <org-slug>
 ```
 
-> "You're in org **[org name]** ([slug]), product **[product]**. Benchmarks live in their own product. Continue here, switch, or create a benchmark product? (1) continue (2) switch (3) create new"
+> "Benchmarks live in their own product. In org **[org name]** ([slug]): (1) use an existing product (2) create a benchmark product"
 
 If creating: `tpc product create "<Name>" --domain <their-domain> --no-wait --scope <org-slug>` — and explain the domain plainly: "use your own domain (e.g. exa.ai); it's just how the platform files the product, nothing gets published there."
  **Echo the resolved org slug and product slug back and get a yes before proceeding** — similarly-named orgs exist, the CLI has no product delete, and a resource created in the wrong org persists forever.

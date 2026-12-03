@@ -215,7 +215,7 @@ For each selected task, draft a `task.json`. When writing the `prompt` field and
 | `tagIds` | no | Existing tag IDs. |
 | `goals[]` | yes | Goal objects: `name`, `description`, `passingThreshold` (0–100), and optional `evaluationType` (`llm_judge`), `model` (e.g. `claude-sonnet-4-6`), `scoringMethod` (`weighted_average`). |
 
-Do **not** include `product` — the active product is injected by the CLI.
+Do **not** include `product` — the CLI injects the product from `--scope`.
 
 ```json
 {

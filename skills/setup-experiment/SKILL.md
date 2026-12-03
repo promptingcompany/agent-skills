@@ -77,7 +77,7 @@ Goal object:
 | `passingThreshold` | yes | integer | 0–100 score required to pass. |
 | `scoringMethod` | no | enum | `weighted_average` (default), `binary`, `percentage`. |
 
-Do **not** include `product` in `task.json` — the active product is injected by the CLI.
+Do **not** include `product` in `task.json` — the CLI injects the product from `--scope`.
 
 When drafting the `prompt` field and each goal's `description`, follow the guidelines and examples in [`workflows/writing-prompts.md`](workflows/writing-prompts.md).
 
@@ -167,7 +167,7 @@ See [`workflows/setup-experiment.md`](workflows/setup-experiment.md) for full st
 
 The flow branches after product selection based on what the user already has. Always pull what the platform already knows; never block on missing information — fall back to web search and sensible defaults.
 
-**Step 1 — Pick the product.** Use the active product if one is set; otherwise list and ask. Auto-select if the org has only one.
+**Step 1 — Pick the product.** List the org's products with `tpc product list --scope <org-slug>` and ask. Auto-select if the org has only one.
 
 **Step 2 — Choose your path.** Show existing tasks and environments, then route:
 

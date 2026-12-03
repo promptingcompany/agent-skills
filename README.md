@@ -35,7 +35,7 @@ npx skills add https://promptingcompany.com --skill improve-agent-visibility -g
 npx skills add promptingcompany/agent-skills --skill <skill-name> -g
 ```
 
-See each skill's `INSTALL.md` for claude.ai and MCP server setup.
+Most skills' `INSTALL.md` also covers claude.ai and MCP server setup.
 
 ## Contributing
 

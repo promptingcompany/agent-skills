@@ -48,7 +48,7 @@ Same as setup-experiment's `task.json` (name, description, category, prompt, tas
 
 - `prompt` opens with the **vendor mandate preamble** and ends with the **sourcing suffix** — templates in [writing-benchmark-tasks.md](workflows/writing-benchmark-tasks.md).
 - `goals` = 3 gates (binary, threshold 100, yes/no phrasing) + 1–2 weighted leveled criteria (threshold 60–70, weighted_average). Verbatim templates in [criteria-and-gates.md](workflows/criteria-and-gates.md).
-- Do NOT include `product` — the CLI injects the active product.
+- Do NOT include `product` — the CLI injects the product from `--scope`.
 
 ### Stack panels (model selection is a user choice — presets by user intuition, resolved at runtime)
 
