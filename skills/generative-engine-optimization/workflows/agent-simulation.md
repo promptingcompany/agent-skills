@@ -19,15 +19,15 @@ Create and queue an agent simulation task using the `tpc` CLI — check for over
 
 - `tpc` CLI installed (`tpc --version`) — if missing, install with: `curl -fsSL https://cli.promptingco.com/install.sh | bash`
 - Authenticated: `tpc auth whoami`
-- Active product set: `tpc product list` → `tpc product switch <product-slug>`
+- Org and product slugs known: `tpc org list`, then `tpc product list --scope <org-slug>`. Every `tpc sim` command takes `--scope <org-slug>/<product-slug>`; the CLI does not save an active org or product.
 
 If any prerequisite is missing, resolve it before continuing:
 
 ```bash
 curl -fsSL https://cli.promptingco.com/install.sh | bash   # install tpc CLI if missing
 tpc auth login                        # authenticate
-tpc org switch <org-slug>             # set active org
-tpc product switch <product-slug>     # set active product (required for sim commands)
+tpc org list                          # find the org slug
+tpc product list --scope <org-slug>   # find the product slug
 ```
 
 ## Required Workflow
@@ -41,11 +41,11 @@ tpc product switch <product-slug>     # set active product (required for sim com
 Before creating anything, search for tasks that may already cover the same scenario:
 
 ```bash
-tpc sim task list
-tpc sim task list --search "<keyword from product or scenario>"
+tpc sim task list --scope <org-slug>/<product-slug>
+tpc sim task list --search "<keyword from product or scenario>" --scope <org-slug>/<product-slug>
 ```
 
-- If a matching task exists, show it to the user with `tpc sim task get <task-id>` and ask: "There's already a task for this — do you want to extend it, run it again, or create a new one?"
+- If a matching task exists, show it to the user with `tpc sim task get <task-id> --scope <org-slug>/<product-slug>` and ask: "There's already a task for this — do you want to extend it, run it again, or create a new one?"
 - If none exist, proceed to Step 2.
 
 ---
@@ -111,7 +111,7 @@ Wait for confirmation. Adjust the prompt or goals if the user requests changes.
 Write `task.json` to disk and create the task:
 
 ```bash
-tpc sim task create --file task.json
+tpc sim task create --file task.json --scope <org-slug>/<product-slug>
 ```
 
 Note the returned task ID (e.g., `task_123`). The CLI will also print suggested next commands.
@@ -123,8 +123,8 @@ Note the returned task ID (e.g., `task_123`). The CLI will also print suggested 
 List available environments and attach the new task:
 
 ```bash
-tpc sim env list
-tpc sim env task attach <env-id> <task-id>
+tpc sim env list --scope <org-slug>/<product-slug>
+tpc sim env task attach <env-id> <task-id> --scope <org-slug>/<product-slug>
 ```
 
 If the user knows which environment to use, skip the list step. If no environments exist yet, tell the user they need to create one before the task can run.
@@ -134,16 +134,16 @@ If the user knows which environment to use, skip the list step. If no environmen
 ### Step 7 — Queue the run
 
 ```bash
-tpc sim task run <task-id>
+tpc sim task run <task-id> --scope <org-slug>/<product-slug>
 ```
 
 Confirm back with:
-> "Simulation queued. Check results with: `tpc sim run list --task-id <task-id>`"
+> "Simulation queued. Check results with: `tpc sim run list --task-id <task-id> --scope <org-slug>/<product-slug>`"
 
 To inspect logs once the run completes:
 
 ```bash
-tpc sim run list --task-id <task-id>
-tpc sim run logs <run-id>
-tpc sim analysis get --task-id <task-id>
+tpc sim run list --task-id <task-id> --scope <org-slug>/<product-slug>
+tpc sim run logs <run-id> --scope <org-slug>/<product-slug>
+tpc sim analysis get --task-id <task-id> --scope <org-slug>/<product-slug>
 ```
