@@ -30,15 +30,15 @@ Then list the available workflows by reading the Workflows section of this skill
 
 - `tpc` CLI installed (`tpc --version`) — if missing, install with: `curl -fsSL https://cli.promptingco.com/install.sh | bash`
 - Authenticated: `tpc auth whoami`
-- Active product set: `tpc product list` → `tpc product switch <product-slug>`
+- Org and product slugs known: `tpc org list`, then `tpc product list --scope <org-slug>`. Pass `--scope <org-slug>/<product-slug>` to every `tpc sim` command; the CLI does not save an active org or product.
 
 If any prerequisite is missing, resolve it before continuing:
 
 ```bash
 curl -fsSL https://cli.promptingco.com/install.sh | bash   # install tpc CLI if missing
 tpc auth login
-tpc org switch <org-slug>
-tpc product switch <product-slug>
+tpc org list
+tpc product list --scope <org-slug>
 ```
 
 ## Trigger keywords
@@ -77,7 +77,7 @@ Goal object:
 | `passingThreshold` | yes | integer | 0–100 score required to pass. |
 | `scoringMethod` | no | enum | `weighted_average` (default), `binary`, `percentage`. |
 
-Do **not** include `product` in `task.json` — the active product is injected by the CLI.
+Do **not** include `product` in `task.json` — the CLI injects the product from `--scope`.
 
 When drafting the `prompt` field and each goal's `description`, follow the guidelines and examples in [`workflows/writing-prompts.md`](workflows/writing-prompts.md).
 
@@ -167,7 +167,7 @@ See [`workflows/setup-experiment.md`](workflows/setup-experiment.md) for full st
 
 The flow branches after product selection based on what the user already has. Always pull what the platform already knows; never block on missing information — fall back to web search and sensible defaults.
 
-**Step 1 — Pick the product.** Use the active product if one is set; otherwise list and ask. Auto-select if the org has only one.
+**Step 1 — Pick the product.** List the org's products with `tpc product list --scope <org-slug>` and ask. Auto-select if the org has only one.
 
 **Step 2 — Choose your path.** Show existing tasks and environments, then route:
 
@@ -178,16 +178,16 @@ If nothing exists yet, go straight to Path B. If only one side exists, default t
 
 #### Path A — Run what I have
 
-1. **Pick tasks** — `tpc sim task list`, user selects by number/slug/`all`.
-2. **Pick environments** — `tpc sim env list`, user selects.
+1. **Pick tasks** — `tpc sim task list --scope <org-slug>/<product-slug>`, user selects by number/slug/`all`.
+2. **Pick environments** — `tpc sim env list --scope <org-slug>/<product-slug>`, user selects.
 3. **Create experiment and confirm shape** — `tpc sim experiment create`, attach tasks and envs, show `N × M` runs, default signals (pass/fail, duration, cost).
-4. **Run** — `tpc sim experiment run <id>` and watch.
+4. **Run** — `tpc sim experiment run <id> --scope <org-slug>/<product-slug>` and watch.
 
 #### Path B — Set up something new
 
-1. **Capture experiment context** — pull `tpc product get`, ask for docs URL (or web-search), agent surface, known failure modes. Offer to persist via `tpc product update`.
+1. **Capture experiment context** — pull the product from `tpc product list --scope <org-slug> --format json`, ask for docs URL (or web-search), agent surface, known failure modes. Keep them in the experiment description; the product profile has no fields for them.
 2. **Suggest tasks from docs** — fetch docs, extract capability surface, cross-reference common failure modes, propose 5–8 candidates. User picks; draft each `task.json` (see Task schema above) and confirm before `tpc sim task create`.
-3. **Configure credentials** — set product secrets with `tpc product secret set` so tasks can hit the customer's product. Flag and exclude tasks needing auth if skipped.
+3. **Configure credentials** — collect the secrets tasks need to hit the customer's product, and once step 4 creates the environments, set them with `tpc sim env secret set <env-id> --name <KEY_NAME> --from-env <LOCAL_VAR> --scope <org-slug>/<product-slug>`. Flag and exclude tasks needing auth if skipped.
 4. **Pick a template** — Leaderboard (model lineup), Docs vs. no-docs, A vs. B, or Custom. Auto-create environments per template (see Environment schema above for Custom).
 5. **Create experiment and confirm shape** — same as Path A step 3, with template-specific default signals. Delegate to the signal-config skill for custom signals.
 6. **Run** — same as Path A step 4. If running later, hand the user the run/status/results/signals commands.

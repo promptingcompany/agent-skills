@@ -12,12 +12,13 @@ Follow the steps in order. Confirm before creating resources or spending money. 
 ## Step 0 — Resolve and echo the context
 
 ```bash
-tpc auth whoami --format json
+tpc org list
+tpc product list --scope <org-slug>
 ```
 
-> "You're in org **[org name]** ([slug]), product **[product]**. Benchmarks live in their own product. Continue here, switch, or create a benchmark product? (1) continue (2) switch (3) create new"
+> "Benchmarks live in their own product. In org **[org name]** ([slug]): (1) use an existing product (2) create a benchmark product"
 
-If creating: `tpc product create "<Name>" --domain <their-domain> --no-wait` — and explain the domain plainly: "use your own domain (e.g. exa.ai); it's just how the platform files the product, nothing gets published there."
+If creating: `tpc product create "<Name>" --domain <their-domain> --no-wait --scope <org-slug>` — and explain the domain plainly: "use your own domain (e.g. exa.ai); it's just how the platform files the product, nothing gets published there."
  **Echo the resolved org slug and product slug back and get a yes before proceeding** — similarly-named orgs exist, the CLI has no product delete, and a resource created in the wrong org persists forever.
 
 ## Step 1 — The brief
@@ -31,7 +32,7 @@ If creating: `tpc product create "<Name>" --domain <their-domain> --no-wait` —
 
 **Path 1 (knows):** parse the sentence into the brief object (SKILL.md schema): primary vendor, comparison vendors, dimension, persona. Read back the parsed brief for confirmation.
 
-**Path 3 (suggest):** pull `tpc product get` (the domain analysis carries keywords, competitors, differentiators). If the org has model-council data, use its topic lanes and losing clusters as the demand signal. Then offer three angles, each tied to evidence:
+**Path 3 (suggest):** pull the product from `tpc product list --scope <org-slug> --format json` (its `keywords` and its `context` domain analysis carry positioning, differentiators and competitors). If the org has model-council data, use its topic lanes and losing clusters as the demand signal. Then offer three angles, each tied to evidence:
 
 > "Based on what I can see:
 > 1. **Comparison moment** — agents asked '[category] X vs you' currently favor [competitor]. Benchmark: you vs [competitor] on [differentiator].
@@ -119,22 +120,22 @@ Rules learned the expensive way:
 
 Write `<slug>-benchmark-state.yaml` first (family, arms, task keys, protocol, agent stack — see the cross-product workflow in setup-experiment for the state shape). Then create in this order, updating `<slug>-creation-state.yaml` after every step:
 
-1. Tasks (all arms): `tpc sim task create --file <task.json>` — parse `id` OR `task.id`.
-2. One environment per arm, identical agent config, `--task-ids` = that arm's tasks only. Parse `environmentId`. **This arm's env gets ONLY this arm's vendor key** (`tpc sim env secret set <env-id> --name <VENDOR>_API_KEY --from-env <VENDOR>_API_KEY`).
-3. One experiment per arm: `tpc sim experiment create --name "<Family> - <Vendor> arm" --task-ids <arm tasks> --env-ids <arm env>`.
+1. Tasks (all arms): `tpc sim task create --file <task.json> --scope <org-slug>/<product-slug>` — parse `id` OR `task.id`.
+2. One environment per arm, identical agent config, `--task-ids` = that arm's tasks only. Parse `environmentId`. **This arm's env gets ONLY this arm's vendor key** (`tpc sim env secret set <env-id> --name <VENDOR>_API_KEY --from-env <VENDOR>_API_KEY --scope <org-slug>/<product-slug>`).
+3. One experiment per arm: `tpc sim experiment create --name "<Family> - <Vendor> arm" --task-ids <arm tasks> --env-ids <arm env> --scope <org-slug>/<product-slug>`.
 4. Verify attachment (`sim experiment get`: task count and env count) before running. Retry with backoff on rate limits.
 
 ## Step 6 — Run
 
 > "Ready to fire: [N] runs across [arms], ~$[estimate]. All arms launch together (same-day protocol). Go?"
 
-**Canary first.** Before the full battery: queue ONE cheap task per arm (`tpc sim run <task-id>` — it runs on the arm's linked env) and wait for it to complete. The canary catches everything local preflight can't: in-sandbox key injection, plan-gated endpoints, and quota behavior under real use. All canaries pass their retrieval gates → fire the full battery; any canary shows a credential-taxonomy signature → stop, remediate, re-canary. A $0.25 canary saved is a $2-per-arm iteration not burned (production example: a free-tier arm passed single-call preflight then died 0/8 on burst credit exhaustion).
+**Canary first.** Before the full battery: queue ONE cheap task per arm (`tpc sim run <task-id> --scope <org-slug>/<product-slug>` — it runs on the arm's linked env) and wait for it to complete. The canary catches everything local preflight can't: in-sandbox key injection, plan-gated endpoints, and quota behavior under real use. All canaries pass their retrieval gates → fire the full battery; any canary shows a credential-taxonomy signature → stop, remediate, re-canary. A $0.25 canary saved is a $2-per-arm iteration not burned (production example: a free-tier arm passed single-call preflight then died 0/8 on burst credit exhaustion).
 
-On go: `tpc sim experiment run <exp-id>` for every arm back-to-back. For k>1, fire iteration 2..k only after the previous completes, all within the same day.
+On go: `tpc sim experiment run <exp-id> --scope <org-slug>/<product-slug>` for every arm back-to-back. For k>1, fire iteration 2..k only after the previous completes, all within the same day.
 
 ## Step 7 — Monitor
 
-Poll `tpc sim experiment run status <exp-id> --format json` every 2–3 minutes (background). Runs go queued → running → evaluating → completed; a typical 8-task arm completes in ~35 minutes. **Watch for dispatch orphans:** a run showing `running` with an empty `sandboxId`, no logs, and no actions for >~8 minutes while other runs complete is orphaned (no cancel command exists) — queue a replacement for that exact cell (`tpc sim run <task-id> --environment-id <env-id>`); analysis takes the newest completed run per cell. **Watch for arm-failure signatures early:** as each arm's first completions land, spot-check one artifact/judge detail — if the credential-taxonomy signatures appear (credits, 401/403, 429), alert the user immediately and do not fire further iterations on that arm. Do not read full results until every run is terminal; experiment-level `results` may stay null until the iteration leaves `generating_results` — read run-level data via `sim run get` instead.
+Poll `tpc sim experiment run status <exp-id> --format json --scope <org-slug>/<product-slug>` every 2–3 minutes (background). Runs go queued → running → evaluating → completed; a typical 8-task arm completes in ~35 minutes. **Watch for dispatch orphans:** a run showing `running` with an empty `sandboxId`, no logs, and no actions for >~8 minutes while other runs complete is orphaned (no cancel command exists) — queue a replacement for that exact cell (`tpc sim run <task-id> --environment-id <env-id> --scope <org-slug>/<product-slug>`); analysis takes the newest completed run per cell. **Watch for arm-failure signatures early:** as each arm's first completions land, spot-check one artifact/judge detail — if the credential-taxonomy signatures appear (credits, 401/403, 429), alert the user immediately and do not fire further iterations on that arm. Do not read full results until every run is terminal; experiment-level `results` may stay null until the iteration leaves `generating_results` — read run-level data via `sim run get` instead.
 
 ## Step 8 — Analyze
 

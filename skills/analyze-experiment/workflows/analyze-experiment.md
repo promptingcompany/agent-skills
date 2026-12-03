@@ -21,7 +21,7 @@ Pull everything from the `tpc` CLI. Fabricate nothing. Lead with the audience's 
 ## Prerequisites
 
 - `tpc --version` and `tpc auth whoami` succeed.
-- Active product set (`tpc product current`).
+- Org and product slugs known: `tpc org list`, then `tpc product list --scope <org-slug>`. Pass `--scope <org-slug>/<product-slug>` to every `tpc sim` command; the CLI does not save an active org or product.
 - Target iteration is `completed` or `generating_results`.
 
 ---
@@ -40,13 +40,13 @@ Record both answers. They govern which formats you render in Step 9 and whether 
 ## Step 1 — Locate the experiment and iteration
 
 ```
-tpc sim experiment list
+tpc sim experiment list --scope <org-slug>/<product-slug>
 ```
 
 Ask which experiment if not given. Then confirm the iteration (default: latest):
 
 ```
-tpc sim experiment get <experiment-id> --format json
+tpc sim experiment get <experiment-id> --format json --scope <org-slug>/<product-slug>
 ```
 
 Confirm with the user:
@@ -60,22 +60,22 @@ Confirm with the user:
 Pull the full picture as JSON:
 
 ```
-tpc sim experiment results <experiment-id> --iteration <N> --format json
-tpc sim experiment signals <experiment-id> --iteration <N> --format json
-tpc sim run list --format json
+tpc sim experiment results <experiment-id> --iteration <N> --format json --scope <org-slug>/<product-slug>
+tpc sim experiment signals <experiment-id> --iteration <N> --format json --scope <org-slug>/<product-slug>
+tpc sim run list --format json --scope <org-slug>/<product-slug>
 ```
 
 For each run that matters (every run, or at minimum every failed/high-friction run), pull the drill-down:
 
 ```
-tpc sim run get <run-id> --format json
-tpc sim run logs <run-id>
+tpc sim run get <run-id> --format json --scope <org-slug>/<product-slug>
+tpc sim run logs <run-id> --scope <org-slug>/<product-slug>
 ```
 
 For each error category in the results, pull full log content:
 
 ```
-tpc sim experiment results <experiment-id> --error-category "<category>"
+tpc sim experiment results <experiment-id> --error-category "<category>" --scope <org-slug>/<product-slug>
 ```
 
 Assemble one **self-contained** file containing, per run: task spec, environment/arm, pass/fail per criterion, score, tokens, cost, duration, the error entries (category + summary + logIndex + logContent), and a transcript/output excerpt. This is the portable artifact — it must stand alone if handed to another LLM.
@@ -197,6 +197,6 @@ Lean toward **Revise Setup** when instrument gaps or design flaws (unextracted s
 > "Data dump: `<file>`. Report delivered as: [the selected formats and their files].
 > Headline: [one sentence — the verdict and the tension].
 > Top friction: [cluster 1], [cluster 2], [cluster 3] (by runs-affected).
-> Open the data dump in the CLI to drill further: `tpc sim run logs <run-id>`."
+> Open the data dump in the CLI to drill further: `tpc sim run logs <run-id> --scope <org-slug>/<product-slug>`."
 
 Then, if a setup analysis was requested, deliver it in chat per Step 10 (not as a file).

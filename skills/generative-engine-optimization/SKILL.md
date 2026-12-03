@@ -21,13 +21,13 @@ You are an expert in AI prompt engineering, agent design, and generative engine 
 
 - `tpc` CLI installed (`tpc --version`) — if missing, install with: `curl -fsSL https://cli.promptingco.com/install.sh | bash`
 - Authenticated: `tpc auth whoami`
-- Active product set: `tpc product list` → `tpc product switch <product-slug>`
+- Org and product slugs known: `tpc org list`, then `tpc product list --scope <org-slug>`. Every `tpc sim` command takes `--scope <org-slug>/<product-slug>`; the CLI does not save an active org or product.
 
 ```bash
 curl -fsSL https://cli.promptingco.com/install.sh | bash   # install tpc CLI if missing
 tpc auth login
-tpc org switch <org-slug>
-tpc product switch <product-slug>
+tpc org list
+tpc product list --scope <org-slug>
 ```
 
 ### Web search (required for GEO simulation prompts)

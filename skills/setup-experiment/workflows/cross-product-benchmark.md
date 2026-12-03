@@ -80,24 +80,17 @@ families with separate state files and signals.
 
 ## Step 2 — Confirm TPC product contexts
 
-Use current CLI behavior, not stale examples:
+The CLI saves no active product. Pass each provider's `--scope <org-slug>/<product-slug>` to every product-scoped command:
 
 ```bash
 tpc auth whoami --format json
-tpc product list --format json
-tpc product switch <product-slug>
+tpc product list --scope <org-slug> --format json
+tpc sim task list --scope <org-slug>/<product-slug> --format json
+tpc sim env list --scope <org-slug>/<product-slug> --format json
 ```
 
-After switching products, run product-scoped inventory commands:
-
-```bash
-tpc sim task list --format json
-tpc sim env list --format json
-```
-
-Do not rely on `tpc product current`; some installed CLI versions do not expose
-that command. Treat task/env inventory failures as possible product-context
-failures before diagnosing auth or API breakage.
+Treat task/env inventory failures as a possible wrong `--scope` before
+diagnosing auth or API breakage.
 
 ## Step 3 — Design shared use-case keys
 
@@ -183,7 +176,7 @@ agent_stacks:
 ```
 
 Supported harness/model values can drift. If unsure, inspect existing
-environments with `tpc sim env list --format json` and reuse exact accepted
+environments with `tpc sim env list --format json --scope <org-slug>/<product-slug>` and reuse exact accepted
 config values from known-good environments.
 
 ## Step 6 — Write benchmark state first
@@ -269,15 +262,12 @@ tasks_by_key:
 
 For each provider:
 
-1. Switch product context:
-   ```bash
-   tpc product switch <product-slug>
-   ```
+1. Use that provider's `--scope <org-slug>/<product-slug>` on every command below.
 2. Create or reuse tasks by exact provider-specific task name.
 3. Create or reuse environments by exact provider/agent-stack environment name.
 4. Sync secrets using `--from-env`, never by printing raw values:
    ```bash
-   tpc sim env secret set <env-id> --name <KEY_NAME> --from-env <LOCAL_VAR>
+   tpc sim env secret set <env-id> --name <KEY_NAME> --from-env <LOCAL_VAR> --scope <org-slug>/<product-slug>
    ```
 5. Create one experiment for that provider.
 6. Attach that provider's task ids and environment ids.
@@ -292,7 +282,7 @@ runs can hit rate limits.
 Use a longer timeout for large matrices:
 
 ```bash
-tpc sim experiment run status <experiment-id> --format json
+tpc sim experiment run status <experiment-id> --format json --scope <org-slug>/<product-slug>
 ```
 
 Record both:

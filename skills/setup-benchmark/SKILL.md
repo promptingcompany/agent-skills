@@ -9,7 +9,7 @@ Then say one line: "I'll help you build a head-to-head vendor benchmark — same
 
 - `tpc` CLI installed (`tpc --version`) — if missing: `curl -fsSL https://cli.promptingco.com/install.sh | bash`
 - Authenticated: `tpc auth whoami`
-- Active org set: `tpc org list` → `tpc org switch <org-slug>`
+- Org slug known: `tpc org list`. Org-level commands take `--scope <org-slug>` and product-level ones `--scope <org-slug>/<product-slug>`; the CLI does not save an active org or product.
 
 ## Trigger keywords
 
@@ -48,7 +48,7 @@ Same as setup-experiment's `task.json` (name, description, category, prompt, tas
 
 - `prompt` opens with the **vendor mandate preamble** and ends with the **sourcing suffix** — templates in [writing-benchmark-tasks.md](workflows/writing-benchmark-tasks.md).
 - `goals` = 3 gates (binary, threshold 100, yes/no phrasing) + 1–2 weighted leveled criteria (threshold 60–70, weighted_average). Verbatim templates in [criteria-and-gates.md](workflows/criteria-and-gates.md).
-- Do NOT include `product` — the CLI injects the active product.
+- Do NOT include `product` — the CLI injects the product from `--scope`.
 
 ### Stack panels (model selection is a user choice — presets by user intuition, resolved at runtime)
 
@@ -65,7 +65,7 @@ resolving it first (see resolution procedure below):
 
 **Resolution procedure (run before presenting the presets, so the names shown are current):**
 
-1. Scan for known-good, currently-accepted IDs: `tpc sim env list --format json` across this and
+1. Scan for known-good, currently-accepted IDs: `tpc sim env list --format json --scope <org-slug>/<product-slug>` across this and
    recent products — models in working environments are proven supported.
 2. Check for a newer generation than the scan shows (e.g. an Opus 5 released after the envs were
    made): consult current model knowledge / a quick web check of the labs' latest IDs.
@@ -91,7 +91,7 @@ Reporting: vendor comparisons stay within-stack; the headline metric a panel buy
 {"harness": "claude", "model": "claude-sonnet-4-6", "sandboxResources": {"cpu": 2, "memory": 4, "disk": 10}}
 ```
 
-**Version drift warning:** field acceptance varies by CLI version — e.g. CLI 0.1.43 rejects a `provider` key that older docs list as required. On any `Unknown agentConfig fields` error, drop the named field and retry. When unsure of accepted model IDs, copy the exact `agentConfig` from a known-good environment (`tpc sim env list --format json` in any product).
+**Version drift warning:** field acceptance varies by CLI version — e.g. CLI 0.1.43 rejects a `provider` key that older docs list as required. On any `Unknown agentConfig fields` error, drop the named field and retry. When unsure of accepted model IDs, copy the exact `agentConfig` from a known-good environment (`tpc sim env list --format json --scope <org-slug>/<product-slug>` in any product).
 
 ### Response-shape gotchas (parse defensively, all verified on CLI 0.1.43)
 
@@ -104,7 +104,7 @@ Reporting: vendor comparisons stay within-stack; the headline metric a panel buy
 
 - **The LLM judge cannot browse.** Every goal must be checkable from run artifacts and logs alone (dates printed in the artifact, API calls visible in the transcript). Truth-against-the-live-world checks (run-day answer keys) happen in the offline analysis layer, never in platform goals.
 - Fresh sandbox per run, one-shot prompt, no browser, 60-min ceiling, artifacts must be written to files — all setup-experiment constraints apply. Prompt agents to finish and write an artifact; score the artifact.
-- Secrets are environment-scoped (`tpc sim env secret set <env-id> --name KEY --from-env VAR`) — never echo values.
+- Secrets are environment-scoped (`tpc sim env secret set <env-id> --name KEY --from-env VAR --scope <org-slug>/<product-slug>`) — never echo values.
 - `script_judge` needs an org feature flag; default to `llm_judge` with the yes/no gate phrasing.
 
 ## Workflows

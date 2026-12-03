@@ -33,14 +33,14 @@ default, and do not include credentials or raw run logs.
 
 - `tpc` CLI installed (`tpc --version`) — if missing, install with: `curl -fsSL https://cli.promptingco.com/install.sh | bash`
 - Authenticated: `tpc auth whoami`
-- Active org set: `tpc org list` → `tpc org switch <org-slug>`
+- Org slug known: `tpc org list`. Org-level commands take `--scope <org-slug>` and product-level ones `--scope <org-slug>/<product-slug>`; the CLI does not save an active org or product.
 
 If any prerequisite is missing, resolve it before continuing:
 
 ```bash
 curl -fsSL https://cli.promptingco.com/install.sh | bash   # install tpc CLI if missing
 tpc auth login
-tpc org switch <org-slug>
+tpc org list
 ```
 
 ## Required Workflow
@@ -51,27 +51,15 @@ tpc org switch <org-slug>
 
 ### Step 1 — Pick the product
 
-Check the active org/product context:
+List the products in the org and ask:
 
 ```
-tpc auth whoami --format json
-```
-
-If no active product is shown, or if the command output is unclear, list and ask:
-
-```
-tpc product list
+tpc product list --scope <org-slug>
 ```
 
 > "Which product are you experimenting on? (pick number or slug)"
 
-Then: `tpc product switch <slug>`
-
-If a product is already active, confirm:
-
-> "Active product: [name]. Continue with this one or switch?"
-
-If the org has only one product, auto-select it silently.
+If the org has only one product, auto-select it silently. Use `--scope <org-slug>/<product-slug>` on every command that follows.
 
 ---
 
@@ -80,8 +68,8 @@ If the org has only one product, auto-select it silently.
 Show inventory and route:
 
 ```
-tpc sim task list
-tpc sim env list
+tpc sim task list --scope <org-slug>/<product-slug>
+tpc sim env list --scope <org-slug>/<product-slug>
 ```
 
 > "I see [N] tasks and [M] environments for [product].
@@ -102,7 +90,7 @@ For returning users who already have tasks and environments.
 ### Step A1 — Pick tasks
 
 ```
-tpc sim task list
+tpc sim task list --scope <org-slug>/<product-slug>
 ```
 
 Show as a numbered list. Ask:
@@ -112,7 +100,7 @@ Show as a numbered list. Ask:
 ### Step A2 — Pick environments
 
 ```
-tpc sim env list
+tpc sim env list --scope <org-slug>/<product-slug>
 ```
 
 > "Which environments? (numbers, slugs, or 'all')"
@@ -120,14 +108,14 @@ tpc sim env list
 ### Step A3 — Create experiment and confirm shape
 
 ```
-tpc sim experiment create --name "<name>" --description "<short hypothesis>"
+tpc sim experiment create --name "<name>" --description "<short hypothesis>" --scope <org-slug>/<product-slug>
 ```
 
 Attach selected tasks and environments:
 
 ```
-tpc sim experiment task add <experiment-id> <task-id>
-tpc sim experiment env add <experiment-id> <env-id>
+tpc sim experiment task add <experiment-id> <task-id> --scope <org-slug>/<product-slug>
+tpc sim experiment env add <experiment-id> <env-id> --scope <org-slug>/<product-slug>
 ```
 
 Show the summary:
@@ -143,8 +131,8 @@ Wait for explicit confirmation. If the user wants custom signals, delegate to th
 ### Step A4 — Run
 
 ```
-tpc sim experiment run <experiment-id>
-tpc sim experiment run status <experiment-id> --watch
+tpc sim experiment run <experiment-id> --scope <org-slug>/<product-slug>
+tpc sim experiment run status <experiment-id> --watch --scope <org-slug>/<product-slug>
 ```
 
 ---
@@ -158,14 +146,14 @@ For first-time setup or a fresh experiment.
 Pull what the platform already has, ask only for the rest. Never block on missing info.
 
 ```
-tpc product get
+tpc product list --scope <org-slug> --format json
 ```
 
-Show what we have, pre-populated:
+Show what we have for the chosen product, pre-populated:
 
 > "Here's what I have on [product]:
 > - Name: [name]
-> - About: [one-liner]
+> - About: [one-liner from `context.corePositioning`]
 >
 > Edit either? (y/N)
 >
@@ -181,15 +169,7 @@ Show what we have, pre-populated:
    > "Found: [URL]. Use this? (Y/n)"
 3. If rejected, ask the user to point you in the right direction or paste content directly.
 
-After capture, offer to persist:
-
-> "Save these to the product profile so we don't ask next time? (Y/n)"
-
-If yes:
-
-```
-tpc product update --docs-url <url> --surface <surface> --failure-modes "<notes>"
-```
+The product profile has no fields for the docs URL, agent surface or failure modes, so put them in the experiment description, the `--description` flag of `tpc sim experiment create`.
 
 ### Step B2 — Suggest tasks from docs
 
@@ -235,7 +215,7 @@ For each selected task, draft a `task.json`. When writing the `prompt` field and
 | `tagIds` | no | Existing tag IDs. |
 | `goals[]` | yes | Goal objects: `name`, `description`, `passingThreshold` (0–100), and optional `evaluationType` (`llm_judge`), `model` (e.g. `claude-sonnet-4-6`), `scoringMethod` (`weighted_average`). |
 
-Do **not** include `product` — the active product is injected by the CLI.
+Do **not** include `product` — the CLI injects the product from `--scope`.
 
 ```json
 {
@@ -262,7 +242,7 @@ Do **not** include `product` — the active product is injected by the CLI.
 Confirm before creating:
 
 ```
-tpc sim task create --file task.json
+tpc sim task create --file task.json --scope <org-slug>/<product-slug>
 ```
 
 Note each returned task ID.
@@ -279,15 +259,15 @@ Most tasks need to hit the customer's product. Secrets are **environment-scoped*
 If paste (use `--from-env` to avoid echoing the value into history):
 
 ```
-tpc sim env secret set <env-id> --name <KEY_NAME> --value <value>
-tpc sim env secret set <env-id> --name <KEY_NAME> --from-env <YOUR_SHELL_VAR>
-tpc sim env secret import <env-id> --env-file .env.simulation   # bulk
+tpc sim env secret set <env-id> --name <KEY_NAME> --value <value> --scope <org-slug>/<product-slug>
+tpc sim env secret set <env-id> --name <KEY_NAME> --from-env <YOUR_SHELL_VAR> --scope <org-slug>/<product-slug>
+tpc sim env secret import <env-id> --env-file .env.simulation --scope <org-slug>/<product-slug>   # bulk
 ```
 
 Confirm:
 
 ```
-tpc sim env secret list <env-id>
+tpc sim env secret list <env-id> --scope <org-slug>/<product-slug>
 ```
 
 Reserved platform names (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `AWS_*`, `HOME`, `PATH`, …) can't be overridden. If skip, flag tasks that require auth and exclude them from the run.
@@ -365,7 +345,7 @@ The sandbox provider is chosen automatically (the default; GPU workloads route t
 **Prepare the sandbox (optional).** Add init commands (bash, installs deps) and init files (git clone or uploaded zip) at create time, or later via update:
 
 ```
-tpc sim env create --name "<name>" --agent-config @cfg.json \
+tpc sim env create --name "<name>" --agent-config @cfg.json --scope <org-slug>/<product-slug> \
   --init-commands '[{"command":"pip install <pkg>"}]' \
   --init-files '[{"repoUrl":"https://github.com/org/skills","targetPath":"/home/agent-user/.claude/skills"}]'
 ```
@@ -388,20 +368,20 @@ The `--init-files` flag is git-only; upload a zip (≤ 500 MB, auto-unzipped) vi
 Create with:
 
 ```
-tpc sim env create --name "<name>" --agent-config '<json>' --description "<description>"
+tpc sim env create --name "<name>" --agent-config '<json>' --description "<description>" --scope <org-slug>/<product-slug>
 ```
 
 ### Step B5 — Create experiment and confirm shape
 
 ```
-tpc sim experiment create --name "<experiment name>" --description "<hypothesis or goal>"
+tpc sim experiment create --name "<experiment name>" --description "<hypothesis or goal>" --scope <org-slug>/<product-slug>
 ```
 
 Attach tasks and environments:
 
 ```
-tpc sim experiment task add <experiment-id> <task-id>
-tpc sim experiment env add <experiment-id> <env-id>
+tpc sim experiment task add <experiment-id> <task-id> --scope <org-slug>/<product-slug>
+tpc sim experiment env add <experiment-id> <env-id> --scope <org-slug>/<product-slug>
 ```
 
 Show the summary:
@@ -424,7 +404,7 @@ Default signals by template:
 If the user wants custom signals, delegate to the signal-config skill. Otherwise apply defaults:
 
 ```
-tpc sim experiment update <experiment-id> --signal-config <default-template>.yaml
+tpc sim experiment update <experiment-id> --signal-config <default-template>.yaml --scope <org-slug>/<product-slug>
 ```
 
 Wait for explicit confirmation.
@@ -432,8 +412,8 @@ Wait for explicit confirmation.
 ### Step B6 — Run
 
 ```
-tpc sim experiment run <experiment-id>
-tpc sim experiment run status <experiment-id> --watch
+tpc sim experiment run <experiment-id> --scope <org-slug>/<product-slug>
+tpc sim experiment run status <experiment-id> --watch --scope <org-slug>/<product-slug>
 ```
 
 If the user wants to run later, give them the commands:
